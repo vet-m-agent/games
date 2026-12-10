@@ -1,4 +1,4 @@
-const V = '17';
+const V = '18';
 const { RoomNet, roomTopic, newRoomId, normalizeCode } = await import('./net.js?v=' + V);
 const { Voice } = await import('./voice.js?v=' + V);
 const { auth } = await import('./auth.js?v=' + V);
@@ -50,7 +50,7 @@ function renderAuth(mode) {
   S.screen = 'auth';
   app.innerHTML = '';
   const head = el('div', 'col');
-  head.appendChild(el('h1', null, 'ألعاب الأصحاب'));
+  head.appendChild(el('h1', null, 'هنجمة'));
   head.appendChild(el('p', 'muted small', 'خمس ألعاب بين موبايلين: إكس أو، دومينو، سلم وتعبان، لودو، شطرنج.'));
   app.appendChild(head);
 
@@ -222,7 +222,7 @@ function renderHome() {
   const head = el('div', 'col');
   const hrow = el('div', 'row');
   hrow.style.justifyContent = 'space-between';
-  hrow.appendChild(el('h1', null, 'ألعاب الأصحاب'));
+  hrow.appendChild(el('h1', null, 'هنجمة'));
   const out = el('button', 'icon-btn', '⎋');
   out.type = 'button';
   out.title = 'خروج';
@@ -828,7 +828,7 @@ function roomLink(id) {
 }
 
 async function shareRoom(R) {
-  const text = 'تعالى نلعب ' + (gameById(R.gameId) ? gameById(R.gameId).title : '') + ' على ألعاب الأصحاب. كود الغرفة: ' + R.id + '\n' + roomLink(R.id);
+  const text = 'تعالى نلعب ' + (gameById(R.gameId) ? gameById(R.gameId).title : '') + ' على هنجمة. كود الغرفة: ' + R.id + '\n' + roomLink(R.id);
   if (navigator.share) {
     try { await navigator.share({ text }); return; } catch (e) {}
   }
