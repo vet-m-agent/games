@@ -1,4 +1,4 @@
-// دومنه مصرية: طقم دوبل-٦ (٢٨ حجر)، ٧ لكل لاعب، الباقي مخزن.
+// دومينو مصرية: طقم دوبل-٦ (٢٨ حجر)، ٧ لكل لاعب، الباقي مخزن.
 function makeSet() {
   const tiles = [];
   for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) tiles.push({ a, b });
@@ -58,7 +58,7 @@ function finish(state, winner) {
 
 export default {
   id: 'dominoes',
-  title: 'دومنه',
+  title: 'دومينو',
   icon: '🁫',
   ready: true,
   players: 2,

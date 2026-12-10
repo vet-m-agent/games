@@ -95,6 +95,8 @@ label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bot
 .seat{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
 .seat .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
 .turnbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#111c29;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
+.turnbar .t{flex:1 1 auto;min-width:0;line-height:1.45}
+.turnbar .role{flex:0 0 auto;font-size:11px;font-weight:600;color:var(--muted);background:#0e1724;border:1px solid var(--line);padding:3px 9px;border-radius:99px;white-space:nowrap}
 .toast{
   position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:86vw;
   background:#20313f;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:99px;font-size:14px;z-index:50;

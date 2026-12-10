@@ -1,4 +1,4 @@
-const V = '16';
+const V = '17';
 const { RoomNet, roomTopic, newRoomId, normalizeCode } = await import('./net.js?v=' + V);
 const { Voice } = await import('./voice.js?v=' + V);
 const { auth } = await import('./auth.js?v=' + V);
@@ -51,7 +51,7 @@ function renderAuth(mode) {
   app.innerHTML = '';
   const head = el('div', 'col');
   head.appendChild(el('h1', null, 'ألعاب الأصحاب'));
-  head.appendChild(el('p', 'muted small', 'خمس ألعاب بين موبايلين: إكس أو، دومنه، سلم وتعبان، لودو، شطرنج.'));
+  head.appendChild(el('p', 'muted small', 'خمس ألعاب بين موبايلين: إكس أو، دومينو، سلم وتعبان، لودو، شطرنج.'));
   app.appendChild(head);
 
   const card = el('div', 'card col');
@@ -559,7 +559,9 @@ function renderRoom(R) {
   back.addEventListener('click', () => { leaveRoom(R); });
   bar.appendChild(back);
   const g = R.gameId ? gameById(R.gameId) : null;
-  bar.appendChild(el('div', 'title', g ? g.title : 'غرفة'));
+  const ttl = el('div', 'title', g ? g.title : 'غرفة');
+  ttl.id = 'roomTitle';
+  bar.appendChild(ttl);
   const sp = el('div', 'spacer');
   bar.appendChild(sp);
   const pill = el('div', 'pill', '');
@@ -663,6 +665,8 @@ function updateStatus(R) {
   else if (R.isHost && R.peer === 'waiting') { text = 'مستني الخصم'; cls += ' warn'; }
   else if (R.isHost && R.peer === 'left') { text = 'الخصم خرج'; cls += ' warn'; }
   else { text = 'متصل'; cls += ' ok'; }
+  const ttl = document.getElementById('roomTitle');
+  if (ttl) { const gg = R.gameId ? gameById(R.gameId) : null; if (gg && ttl.textContent !== gg.title) ttl.textContent = gg.title; }
   pill.className = cls;
   pill.innerHTML = '';
   const d = el('span', 'dot' + (cls.includes('ok') ? ' ok' : cls.includes('warn') ? ' warn' : ''));
@@ -700,8 +704,8 @@ function updateGame(R) {
     auth.saveMatch(R.gameId, R.seats[0].id, R.seats[1].id, winnerId).catch(() => { R.savedMatch = false; });
   }
   const bar = el('div', 'turnbar');
-  bar.appendChild(el('span', null, st.text));
-  bar.appendChild(el('span', 'muted small', seat >= 0 ? (R.isHost ? 'المضيف' : 'ضيف') : 'مش لاعب'));
+  bar.appendChild(el('span', 't', st.text));
+  bar.appendChild(el('span', 'role', seat >= 0 ? (R.isHost ? 'المضيف' : 'ضيف') : 'مش لاعب'));
   area.appendChild(bar);
   if (seat < 0) return;
   g.render(area, R.state, {
