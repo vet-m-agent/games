@@ -1,4 +1,4 @@
-const V = '14';
+const V = '15';
 const { RoomNet, roomTopic, newRoomId, normalizeCode } = await import('./net.js?v=' + V);
 const { Voice } = await import('./voice.js?v=' + V);
 const { auth } = await import('./auth.js?v=' + V);

@@ -1,4 +1,4 @@
-const CACHE = 'hgm-v14';
+const CACHE = 'hgm-v15';
 const SHELL = [
   './', './index.html', './css/app.css', './js/app.js', './js/net.js',
   './js/games/xo.js', './js/games/dominoes.js', './js/games/snakes.js', './js/games/ludo.js', './js/games/chess.js',
