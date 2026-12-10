@@ -1,6 +1,7 @@
-const V = '7';
+const V = '8';
 const { RoomNet, roomTopic, newRoomId, normalizeCode } = await import('./net.js?v=' + V);
 const { Voice } = await import('./voice.js?v=' + V);
+const { auth } = await import('./auth.js?v=' + V);
 const [xo, dominoes, snakes, ludo, chess] = await Promise.all(
   ['xo', 'dominoes', 'snakes', 'ludo', 'chess'].map((g) => import('./games/' + g + '.js?v=' + V).then((m) => m.default))
 );
@@ -13,11 +14,17 @@ const toastEl = document.getElementById('toast');
 /* ---------------- identity ---------------- */
 const me = {
   get id() {
+    const u = auth.user;
+    if (u) return u.id;
     let v = localStorage.getItem('hgm.id');
     if (!v) { v = 'u' + Math.random().toString(36).slice(2, 10); localStorage.setItem('hgm.id', v); }
     return v;
   },
-  get name() { return localStorage.getItem('hgm.name') || ''; },
+  get name() {
+    const u = auth.user;
+    if (u && u.display_name) return u.display_name;
+    return localStorage.getItem('hgm.name') || '';
+  },
   set name(v) { localStorage.setItem('hgm.name', String(v || '').trim().slice(0, 24)); }
 };
 
@@ -37,14 +44,202 @@ function el(tag, cls, text) {
   return n;
 }
 
+
+/* ---------------- auth ---------------- */
+function renderAuth(mode) {
+  S.screen = 'auth';
+  app.innerHTML = '';
+  const head = el('div', 'col');
+  head.appendChild(el('h1', null, 'ألعاب الأصحاب'));
+  head.appendChild(el('p', 'muted small', 'خمس ألعاب بين موبايلين: إكس أو، دومنه، سلم وتعبان، لودو، شطرنج.'));
+  app.appendChild(head);
+
+  const card = el('div', 'card col');
+  const tabs = el('div', 'row');
+  const tLogin = el('button', 'btn sm' + (mode === 'signup' ? ' ghost' : ''), 'دخول');
+  const tSign = el('button', 'btn sm' + (mode === 'signup' ? '' : ' ghost'), 'حساب جديد');
+  tLogin.type = 'button';
+  tSign.type = 'button';
+  tLogin.addEventListener('click', () => renderAuth('login'));
+  tSign.addEventListener('click', () => renderAuth('signup'));
+  tabs.appendChild(tLogin);
+  tabs.appendChild(tSign);
+  card.appendChild(tabs);
+
+  const email = el('input');
+  email.type = 'email';
+  email.placeholder = 'الإيميل';
+  email.dir = 'ltr';
+  email.autocomplete = 'email';
+  const pass = el('input');
+  pass.type = 'password';
+  pass.placeholder = 'الباسورد';
+  pass.autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+  card.appendChild(email);
+  card.appendChild(pass);
+
+  let nameInput = null;
+  if (mode === 'signup') {
+    nameInput = el('input');
+    nameInput.placeholder = 'اسمك اللي هيظهر للاعبين';
+    nameInput.maxLength = 24;
+    card.appendChild(nameInput);
+  }
+
+  const go = el('button', 'btn wide', mode === 'signup' ? 'اعمل حساب' : 'دخول');
+  go.type = 'button';
+  const err = el('p', 'small', '');
+  err.style.color = '#e2726d';
+  go.addEventListener('click', async () => {
+    const e = email.value.trim();
+    const pw = pass.value;
+    if (!e || !pw) { toast('اكتب الإيميل والباسورد'); return; }
+    go.disabled = true;
+    go.textContent = 'لحظة…';
+    try {
+      if (mode === 'signup') {
+        const nm = (nameInput.value || '').trim() || e.split('@')[0];
+        await auth.signup(e, pw, nm.slice(0, 24));
+      } else {
+        await auth.login(e, pw);
+      }
+      renderHome();
+      if (location.hash) handleHash();
+    } catch (ex) {
+      err.textContent = ex.message || 'حصل خطأ';
+      go.disabled = false;
+      go.textContent = mode === 'signup' ? 'اعمل حساب' : 'دخول';
+    }
+  });
+  card.appendChild(go);
+  card.appendChild(err);
+  app.appendChild(card);
+}
+
+/* ---------------- friends & history ---------------- */
+function screenShell(title) {
+  app.innerHTML = '';
+  const bar = el('div', 'topbar');
+  const back = el('button', 'icon-btn', '→');
+  back.type = 'button';
+  back.addEventListener('click', renderHome);
+  bar.appendChild(back);
+  bar.appendChild(el('div', 'title', title));
+  app.appendChild(bar);
+  return app;
+}
+
+async function renderFriends() {
+  screenShell('الأصدقاء');
+  const card = el('div', 'card col');
+  const email = el('input');
+  email.type = 'email';
+  email.placeholder = 'إيميل صاحبك';
+  email.dir = 'ltr';
+  const add = el('button', 'btn wide', 'ابعت طلب صداقة');
+  add.type = 'button';
+  add.addEventListener('click', async () => {
+    const v = email.value.trim();
+    if (!v) return;
+    try {
+      const p = await auth.findPlayer(v);
+      if (!p) { toast('مفيش حساب بالإيميل ده'); return; }
+      if (p.id === auth.user.id) { toast('ده إيميلك'); return; }
+      await auth.addFriend(p.id);
+      toast('اتبعت الطلب');
+      email.value = '';
+      renderFriends();
+    } catch (e) { toast(e.message || 'مش قادر أبعت الطلب'); }
+  });
+  card.appendChild(email);
+  card.appendChild(add);
+  app.appendChild(card);
+
+  const list = el('div', 'card col');
+  list.appendChild(el('h3', null, 'قائمة الأصدقاء'));
+  app.appendChild(list);
+  try {
+    const rows = await auth.friends();
+    if (!rows.length) list.appendChild(el('p', 'muted small', 'لسه مفيش أصدقاء. ابعت طلب بالإيميل.'));
+    rows.forEach((f) => {
+      const row = el('div', 'row');
+      row.style.justifyContent = 'space-between';
+      const nm = el('span', 'seat');
+      nm.appendChild(el('span', 'nm', f.name));
+      row.appendChild(nm);
+      const actions = el('div', 'row');
+      if (f.status === 'pending' && f.incoming) {
+        const a = el('button', 'btn sm', 'قبول');
+        a.type = 'button';
+        a.addEventListener('click', async () => { await auth.acceptFriend(f.id); renderFriends(); });
+        actions.appendChild(a);
+      } else if (f.status === 'pending') {
+        actions.appendChild(el('span', 'small muted', 'مستني قبول'));
+      } else {
+        actions.appendChild(el('span', 'small muted', 'صديق'));
+      }
+      const del = el('button', 'btn sm ghost', 'حذف');
+      del.type = 'button';
+      del.addEventListener('click', async () => { await auth.removeFriend(f.id); renderFriends(); });
+      actions.appendChild(del);
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+  } catch (e) {
+    list.appendChild(el('p', 'small', e.message || 'مش قادر أجيب القائمة'));
+  }
+}
+
+async function renderHistory() {
+  screenShell('سجل الماتشات');
+  const card = el('div', 'card col');
+  app.appendChild(card);
+  try {
+    const rows = await auth.history();
+    if (!rows.length) card.appendChild(el('p', 'muted small', 'لسه مفيش ماتشات.'));
+    rows.forEach((m) => {
+      const g = gameById(m.game);
+      const row = el('div', 'row');
+      row.style.justifyContent = 'space-between';
+      const left = el('div', 'col');
+      left.style.gap = '0';
+      left.appendChild(el('div', null, (g ? g.title : m.game) + ' ضد ' + m.opponent));
+      left.appendChild(el('div', 'small muted', new Date(m.when).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' })));
+      row.appendChild(left);
+      row.appendChild(el('span', 'pill' + (m.won === true ? ' ok' : m.won === false ? ' warn' : ''), m.won === true ? 'كسبت' : m.won === false ? 'خسرت' : 'تعادل'));
+      card.appendChild(row);
+    });
+  } catch (e) {
+    card.appendChild(el('p', 'small', e.message || 'مش قادر أجيب السجل'));
+  }
+}
+
 /* ---------------- home ---------------- */
 function renderHome() {
   S.screen = 'home';
   S.room = null;
   app.innerHTML = '';
   const head = el('div', 'col');
-  head.appendChild(el('h1', null, 'ألعاب الأصحاب'));
-  head.appendChild(el('p', 'muted small', 'خمس ألعاب بين موبايلين. اعمل غرفة وابعت الكود لصاحبك.'));
+  const hrow = el('div', 'row');
+  hrow.style.justifyContent = 'space-between';
+  hrow.appendChild(el('h1', null, 'ألعاب الأصحاب'));
+  const out = el('button', 'icon-btn', '⎋');
+  out.type = 'button';
+  out.title = 'خروج';
+  out.addEventListener('click', () => { auth.logout(); S.room = null; renderAuth('login'); });
+  hrow.appendChild(out);
+  head.appendChild(hrow);
+  head.appendChild(el('p', 'muted small', 'أهلاً ' + (me.name || '') + ' · اعمل غرفة وابعت الكود لصاحبك.'));
+  const nav = el('div', 'row');
+  const bFriends = el('button', 'btn sm ghost', 'الأصدقاء');
+  bFriends.type = 'button';
+  bFriends.addEventListener('click', renderFriends);
+  const bHist = el('button', 'btn sm ghost', 'سجل الماتشات');
+  bHist.type = 'button';
+  bHist.addEventListener('click', renderHistory);
+  nav.appendChild(bFriends);
+  nav.appendChild(bHist);
+  head.appendChild(nav);
   app.appendChild(head);
 
   const nameCard = el('div', 'card col');
@@ -499,6 +694,11 @@ function updateGame(R) {
   const g = gameById(R.gameId);
   const seat = R.seats.findIndex((s) => s.id === me.id);
   const st = g.status(R.state, R.seats);
+  if (st.over && R.isHost && !R.savedMatch && auth.user && R.seats.length === 2 && R.seats.every((x) => x.id && x.id.length > 20)) {
+    R.savedMatch = true;
+    const winnerId = st.winner != null ? R.seats[st.winner].id : null;
+    auth.saveMatch(R.gameId, R.seats[0].id, R.seats[1].id, winnerId).catch(() => { R.savedMatch = false; });
+  }
   const bar = el('div', 'turnbar');
   bar.appendChild(el('span', null, st.text));
   bar.appendChild(el('span', 'muted small', seat >= 0 ? (R.isHost ? 'المضيف' : 'ضيف') : 'مش لاعب'));
@@ -649,8 +849,14 @@ function askName(then) {
 }
 
 window.addEventListener('hashchange', handleHash);
-renderHome();
-if (location.hash) handleHash();
+if (auth.session) {
+  auth.loadProfile().catch(() => {}).then(() => {
+    renderHome();
+    if (location.hash) handleHash();
+  });
+} else {
+  renderAuth('login');
+}
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
