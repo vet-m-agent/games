@@ -1,4 +1,4 @@
-const CACHE = 'hgm-v1';
+const CACHE = 'hgm-v5';
 const SHELL = [
   './', './index.html', './css/app.css', './js/app.js', './js/net.js',
   './js/games/xo.js', './js/games/dominoes.js', './js/games/snakes.js', './js/games/ludo.js', './js/games/chess.js',
@@ -18,9 +18,9 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(e.request).catch(() => caches.match('./index.html')));
     return;
   }
-  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+  e.respondWith(fetch(e.request).then((res) => {
     const copy = res.clone();
     caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
     return res;
-  }).catch(() => hit)));
+  }).catch(() => caches.match(e.request)));
 });

@@ -1,9 +1,8 @@
-import { RoomNet, roomTopic, newRoomId, normalizeCode } from './net.js';
-import xo from './games/xo.js';
-import dominoes from './games/dominoes.js';
-import snakes from './games/snakes.js';
-import ludo from './games/ludo.js';
-import chess from './games/chess.js';
+const V = '5';
+const { RoomNet, roomTopic, newRoomId, normalizeCode } = await import('./net.js?v=' + V);
+const [xo, dominoes, snakes, ludo, chess] = await Promise.all(
+  ['xo', 'dominoes', 'snakes', 'ludo', 'chess'].map((g) => import('./games/' + g + '.js?v=' + V).then((m) => m.default))
+);
 
 const GAMES = [xo, dominoes, snakes, ludo, chess];
 const gameById = (id) => GAMES.find((g) => g.id === id);
