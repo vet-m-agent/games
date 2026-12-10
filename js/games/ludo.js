@@ -148,11 +148,11 @@ export default {
         } else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) {
           cell.className = 'lc center';
           if (r === 7 && c === 7) { const t = document.createElement('span'); t.className = 'fin'; t.textContent = 'البيت'; cell.appendChild(t); }
-        } else if (r <= 5 && c <= 5) {
-          cell.className = 'lc base b1';
-        } else if (r >= 9 && c >= 9) {
+        } else if (r >= 9 && c <= 5) {
           cell.className = 'lc base b0';
-        } else if ((r <= 5 && c >= 9) || (r >= 9 && c <= 5)) {
+        } else if (r <= 5 && c >= 9) {
+          cell.className = 'lc base b1';
+        } else if ((r <= 5 && c <= 5) || (r >= 9 && c >= 9)) {
           cell.className = 'lc base';
         } else {
           cell.className = 'lc blank';
@@ -165,6 +165,10 @@ export default {
     const at = (r, c) => grid.querySelector('[data-rc="' + r + ',' + c + '"]');
     // base slots
     for (let seat = 0; seat < 2; seat++) {
+      BASE[seat].forEach((slot) => {
+        const cell = at(slot[0], slot[1]);
+        if (cell) { const ring = document.createElement('span'); ring.className = 'ring p' + seat; cell.appendChild(ring); }
+      });
       const inBase = s.pos[seat].map((p, i) => ({ p, i })).filter((x) => x.p === -1);
       inBase.forEach((x, k) => {
         const slot = BASE[seat][k % 4];

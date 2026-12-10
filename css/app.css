@@ -158,3 +158,6 @@ label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bot
 .ch-sq{position:relative}
 .ch-pc.w{color:#f7fbff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .ch-pc.b{color:#0d1824;text-shadow:0 1px 1px rgba(255,255,255,.25)}
+.ring{width:70%;height:70%;border-radius:50%;border:1px dashed rgba(255,255,255,.18);position:absolute}
+.ring.p0{border-color:rgba(99,179,255,.45)}
+.ring.p1{border-color:rgba(255,177,92,.45)}
