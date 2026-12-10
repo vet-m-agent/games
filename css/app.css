@@ -127,3 +127,19 @@ label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bot
 .sq .tok{position:absolute;bottom:1px;left:2px;font-size:13px;font-weight:900}
 .sq .tok.p0{color:#63b3ff}
 .sq .tok.p1{color:#ffb15c}
+
+/* ludo */
+.ludo-wrap{overflow-x:auto;padding:4px 0}
+.ludo-grid{display:grid;grid-template-columns:repeat(15,1fr);gap:1px;width:min(94vw,400px);margin:0 auto;background:#0d1724;padding:2px;border-radius:8px}
+.lc{aspect-ratio:1/1;border-radius:2px;position:relative;display:grid;place-items:center}
+.lc.track{background:#1d2c3d;border:1px solid #2b3f57}
+.lc.track.safe{background:#274a63}
+.lc.home.h0{background:#1f3f6b}
+.lc.home.h1{background:#5a3a1c}
+.lc.center{background:#0f1a26;border:1px solid #2b3f57;font-size:9px}
+.lc.base{background:#101a25}
+.lc.blank{background:transparent}
+.pc{font-size:9px;line-height:1}
+.pc.p0{color:#63b3ff}
+.pc.p1{color:#ffb15c}
+.pc.mine{text-shadow:0 0 4px currentColor}
