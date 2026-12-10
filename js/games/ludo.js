@@ -147,8 +147,12 @@ export default {
           cell.className = 'lc home h' + meta.seat;
         } else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) {
           cell.className = 'lc center';
-          if (r === 7 && c === 7) cell.textContent = '🏁';
-        } else if ((r <= 5 && c <= 5) || (r <= 5 && c >= 9) || (r >= 9 && c <= 5) || (r >= 9 && c >= 9)) {
+          if (r === 7 && c === 7) { const t = document.createElement('span'); t.className = 'fin'; t.textContent = 'البيت'; cell.appendChild(t); }
+        } else if (r <= 5 && c <= 5) {
+          cell.className = 'lc base b1';
+        } else if (r >= 9 && c >= 9) {
+          cell.className = 'lc base b0';
+        } else if ((r <= 5 && c >= 9) || (r >= 9 && c <= 5)) {
           cell.className = 'lc base';
         } else {
           cell.className = 'lc blank';

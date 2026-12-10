@@ -74,7 +74,8 @@ export default {
 
     const board = document.createElement('div');
     board.className = 'ch-board';
-    const rows = c.board();
+    let rows = c.board();
+    if (mySide === 'b') rows = rows.slice().reverse().map((r) => r.slice().reverse());
     rows.forEach((row, r) => {
       row.forEach((cell, i) => {
         const file = FILES[i];

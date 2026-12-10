@@ -138,6 +138,9 @@ label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bot
 .lc.home.h1{background:#5a3a1c}
 .lc.center{background:#0f1a26;border:1px solid #2b3f57;font-size:9px}
 .lc.base{background:#101a25}
+.lc.base.b0{background:#152a44;box-shadow:inset 0 0 0 1px #2a4f7a}
+.lc.base.b1{background:#3a2713;box-shadow:inset 0 0 0 1px #6b4a1f}
+.fin{font-size:7px;color:#8fa6bf;font-weight:700}
 .lc.blank{background:transparent}
 .pc{font-size:9px;line-height:1}
 .pc.p0{color:#63b3ff}
@@ -145,7 +148,7 @@ label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bot
 .pc.mine{text-shadow:0 0 4px currentColor}
 
 /* chess */
-.ch-board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,380px);margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid #2b3f57}
+.ch-board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:380px;direction:ltr;margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid #2b3f57}
 .ch-sq{aspect-ratio:1/1;display:grid;place-items:center;border:0;padding:0;font-size:26px;line-height:1;cursor:pointer;font-family:inherit}
 .ch-sq.light{background:#d8e2ef;color:#12202e}
 .ch-sq.dark{background:#5b7f9e;color:#0d1824}
