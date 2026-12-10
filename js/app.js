@@ -1,5 +1,6 @@
-const V = '5';
+const V = '6';
 const { RoomNet, roomTopic, newRoomId, normalizeCode } = await import('./net.js?v=' + V);
+const { Voice } = await import('./voice.js?v=' + V);
 const [xo, dominoes, snakes, ludo, chess] = await Promise.all(
   ['xo', 'dominoes', 'snakes', 'ludo', 'chess'].map((g) => import('./games/' + g + '.js?v=' + V).then((m) => m.default))
 );
@@ -302,6 +303,12 @@ function onMsg(R, m) {
     return;
   }
 
+  if (m.k === 'rtc') {
+    if (m.from === me.id) return;
+    ensureVoice(R).handle(m);
+    return;
+  }
+
   if (m.k === 'err' && m.to === me.id) { toast(m.text || 'مش قادر أعمل الحركة'); return; }
   if (m.k === 'full' && m.to === me.id) { toast('الغرفة مليانة'); R.notFound = true; renderRoom(R); return; }
 }
@@ -309,6 +316,43 @@ function onMsg(R, m) {
 function addSystemChat(R, text) {
   R.chat.push({ sys: true, text, mid: 'sys' + Math.random().toString(36).slice(2), ts: Date.now() });
   appendChat(R);
+}
+
+/* ---------------- voice ---------------- */
+function ensureVoice(R) {
+  if (R.voice) return R.voice;
+  const seat = R.seats.findIndex((s) => s.id === me.id);
+  R.voice = new Voice({
+    isOfferer: seat === 0,
+    send: (m) => R.net.publish(Object.assign({ from: me.id }, m)),
+    onState: (st) => {
+      if (st.error) toast(st.error, 4000);
+      updateVoice(R);
+    }
+  });
+  return R.voice;
+}
+
+function onVoiceState() {}
+
+function updateVoice(R) {
+  const btn = document.getElementById('micBtn');
+  const status = document.getElementById('voiceStatus');
+  if (!btn || !status) return;
+  const v = R.voice;
+  const on = !!(v && v.micOn);
+  btn.classList.toggle('on', on);
+  btn.textContent = on ? '🎙️' : '🔇';
+  const talking = v && v.remoteLevel > 12;
+  let text = 'الصوت مقفول';
+  if (v && v.error) text = v.error;
+  else if (talking) text = 'صاحبك بيتكلم';
+  else if (on && v.connection === 'connected') text = 'الصوت شغال';
+  else if (on && v.connection && v.connection !== 'connected') text = 'بيتصل بالصوت…';
+  else if (on) text = 'المايك شغال، مستني صاحبك';
+  else if (v && v.remote) text = 'صاحبك فتح المايك';
+  status.textContent = text;
+  status.className = 'small ' + (talking ? 'talk' : 'muted');
 }
 
 /* ---------------- room UI ---------------- */
@@ -359,6 +403,23 @@ function renderRoom(R) {
   seats.id = 'seatsRow';
   app.appendChild(seats);
 
+  const vbar = el('div', 'card micbar');
+  const micBtn = el('button', 'mic', '🔇');
+  micBtn.type = 'button';
+  micBtn.id = 'micBtn';
+  micBtn.addEventListener('click', async () => {
+    const v = ensureVoice(R);
+    if (v.micOn) { v.disableMic(); updateVoice(R); return; }
+    const ok = await v.enableMic();
+    updateVoice(R);
+    if (!ok) return;
+  });
+  const vstatus = el('div', 'muted small', 'الصوت مقفول');
+  vstatus.id = 'voiceStatus';
+  vbar.appendChild(micBtn);
+  vbar.appendChild(vstatus);
+  app.appendChild(vbar);
+
   const gameCard = el('div', 'card col');
   gameCard.id = 'gameArea';
   app.appendChild(gameCard);
@@ -392,6 +453,7 @@ function renderRoom(R) {
   updateStatus(R);
   updateSeats(R);
   updateGame(R);
+  updateVoice(R);
 }
 
 function updateStatus(R) {
@@ -478,6 +540,7 @@ function appendChat(R, reset = false) {
 }
 
 function leaveRoom(R) {
+  if (R.voice) { try { R.voice.disableMic(); } catch (e) {} }
   if (R.net) {
     R.net.publish({ k: 'bye', from: me.id });
     setTimeout(() => R.net.close(R.isHost), 120);

@@ -104,3 +104,4 @@ label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bot
 .mic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#16222f;color:var(--ink);font-size:19px;display:grid;place-items:center;cursor:pointer}
 .mic.on{background:#1d3b2c;border-color:#3fb27f;color:#8ef0bd}
 .hidden{display:none !important}
+.talk{color:#8ef0bd;font-weight:800}
