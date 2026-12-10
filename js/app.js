@@ -1,4 +1,4 @@
-const V = '11';
+const V = '12';
 const { RoomNet, roomTopic, newRoomId, normalizeCode } = await import('./net.js?v=' + V);
 const { Voice } = await import('./voice.js?v=' + V);
 const { auth } = await import('./auth.js?v=' + V);
@@ -709,6 +709,8 @@ function updateGame(R) {
     names: R.seats.map((s) => s.name),
     over: st.over,
     chooseEnd: (tile) => showEndChooser(R, tile),
+    rerender: () => updateGame(R),
+    askPromotion: (from, to) => showPromotion(R, from, to),
     act: (action) => {
       if (R.isHost) {
         const res = g.apply(R.state, action, seat);
@@ -756,6 +758,36 @@ function showEndChooser(R, tile) {
   wrap.appendChild(mk('على الشمال', 'left'));
   wrap.appendChild(mk('على اليمين', 'right'));
   box.appendChild(wrap);
+}
+
+function showPromotion(R, from, to) {
+  const box = document.getElementById('gameArea');
+  if (!box) return;
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.style.marginTop = '8px';
+  const opts = [['q', '♕'], ['r', '♖'], ['b', '♗'], ['n', '♘']];
+  opts.forEach(([piece, glyph]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn sm';
+    b.textContent = glyph;
+    b.addEventListener('click', () => {
+      row.remove();
+      const g = gameById(R.gameId);
+      const seat = R.seats.findIndex((x) => x.id === me.id);
+      const action = { t: 'move', from, to, promotion: piece };
+      if (R.isHost) {
+        const res = g.apply(R.state, action, seat);
+        if (res.error) { toast(res.error); return; }
+        R.state = res.state; broadcastRoom(R); updateGame(R); updateStatus(R);
+      } else {
+        R.net.publish({ k: 'act', from: me.id, action });
+      }
+    });
+    row.appendChild(b);
+  });
+  box.appendChild(row);
 }
 
 function appendChat(R, reset = false) {

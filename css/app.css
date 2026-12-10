@@ -143,3 +143,15 @@ label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bot
 .pc.p0{color:#63b3ff}
 .pc.p1{color:#ffb15c}
 .pc.mine{text-shadow:0 0 4px currentColor}
+
+/* chess */
+.ch-board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,380px);margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid #2b3f57}
+.ch-sq{aspect-ratio:1/1;display:grid;place-items:center;border:0;padding:0;font-size:26px;line-height:1;cursor:pointer;font-family:inherit}
+.ch-sq.light{background:#d8e2ef;color:#12202e}
+.ch-sq.dark{background:#5b7f9e;color:#0d1824}
+.ch-sq.last{box-shadow:inset 0 0 0 3px #e0a53a}
+.ch-sq.sel{box-shadow:inset 0 0 0 3px #3fb27f}
+.ch-sq.target::after{content:'';width:10px;height:10px;border-radius:50%;background:rgba(63,178,127,.75);position:absolute}
+.ch-sq{position:relative}
+.ch-pc.w{color:#f7fbff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.ch-pc.b{color:#0d1824;text-shadow:0 1px 1px rgba(255,255,255,.25)}
