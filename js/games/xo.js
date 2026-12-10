@@ -66,7 +66,9 @@ export default {
     const sub = document.createElement('div');
     sub.className = 'row center small muted';
     sub.style.justifyContent = 'center';
-    sub.textContent = 'الجولة ' + s.round + ' · ' + s.score[0] + ' - ' + s.score[1];
+    const n0 = (ctx.names && ctx.names[0]) || 'الأول';
+    const n1 = (ctx.names && ctx.names[1]) || 'التاني';
+    sub.textContent = 'الجولة ' + s.round + ' · ' + n0 + ' ' + s.score[0] + ' : ' + s.score[1] + ' ' + n1;
     el.appendChild(sub);
     if (s.result) {
       const again = document.createElement('button');
