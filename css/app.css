@@ -115,3 +115,15 @@ label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bot
 .dom-tile .div{height:2px;background:#c3cddd;width:70%}
 .dom-tile.playable{border-color:#3fb27f;box-shadow:0 0 0 3px rgba(63,178,127,.25);cursor:pointer}
 .dom-tile.end{border-color:#e0a53a}
+
+/* snakes & ladders */
+.snake-wrap{overflow-x:auto;padding:4px 0}
+.snake-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:min(92vw,400px);margin:0 auto}
+.sq{position:relative;aspect-ratio:1/1;background:#16222f;border:1px solid #22334a;border-radius:5px;display:grid;place-items:center;font-size:9px;color:#7f93ab}
+.sq.lad{background:#173225;border-color:#2c6a4b}
+.sq.snk{background:#33211f;border-color:#7a4038}
+.sq .num{position:absolute;top:2px;right:3px;font-size:9px;font-weight:700}
+.sq .mk{font-size:12px;line-height:1}
+.sq .tok{position:absolute;bottom:1px;left:2px;font-size:13px;font-weight:900}
+.sq .tok.p0{color:#63b3ff}
+.sq .tok.p1{color:#ffb15c}
