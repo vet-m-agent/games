@@ -1,4 +1,4 @@
-const V = '6';
+const V = '7';
 const { RoomNet, roomTopic, newRoomId, normalizeCode } = await import('./net.js?v=' + V);
 const { Voice } = await import('./voice.js?v=' + V);
 const [xo, dominoes, snakes, ludo, chess] = await Promise.all(
@@ -508,6 +508,7 @@ function updateGame(R) {
     seat,
     names: R.seats.map((s) => s.name),
     over: st.over,
+    chooseEnd: (tile) => showEndChooser(R, tile),
     act: (action) => {
       if (R.isHost) {
         const res = g.apply(R.state, action, seat);
@@ -521,6 +522,40 @@ function updateGame(R) {
       }
     }
   });
+}
+
+function showEndChooser(R, tile) {
+  const box = document.getElementById('gameArea');
+  if (!box) return;
+  const old = document.getElementById('endChooser');
+  if (old) old.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'endChooser';
+  wrap.className = 'row';
+  wrap.style.marginTop = '8px';
+  const mk = (label, end) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn wide';
+    b.textContent = label;
+    b.addEventListener('click', () => {
+      wrap.remove();
+      const g = gameById(R.gameId);
+      const seat = R.seats.findIndex((x) => x.id === me.id);
+      const action = { t: 'play', tile: { a: tile.a, b: tile.b }, end };
+      if (R.isHost) {
+        const res = g.apply(R.state, action, seat);
+        if (res.error) { toast(res.error); return; }
+        R.state = res.state; broadcastRoom(R); updateGame(R); updateStatus(R);
+      } else {
+        R.net.publish({ k: 'act', from: me.id, action });
+      }
+    });
+    return b;
+  };
+  wrap.appendChild(mk('على الشمال', 'left'));
+  wrap.appendChild(mk('على اليمين', 'right'));
+  box.appendChild(wrap);
 }
 
 function appendChat(R, reset = false) {

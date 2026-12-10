@@ -105,3 +105,13 @@ label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bot
 .mic.on{background:#1d3b2c;border-color:#3fb27f;color:#8ef0bd}
 .hidden{display:none !important}
 .talk{color:#8ef0bd;font-weight:800}
+
+/* dominoes */
+.dom-board{display:flex;gap:6px;overflow-x:auto;padding:8px 2px;align-items:center;min-height:76px}
+.dom-hand{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.dom-tile{background:#eef4ff;color:#16222f;border-radius:8px;width:44px;height:76px;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-between;padding:6px 0;font-weight:900;font-size:17px;border:2px solid #cfd9e8;user-select:none}
+.dom-tile.small{width:34px;height:58px;font-size:14px}
+.dom-tile .div{height:2px;background:#c3cddd;width:70%}
+.dom-tile.playable{border-color:#3fb27f;box-shadow:0 0 0 3px rgba(63,178,127,.25);cursor:pointer}
+.dom-tile.end{border-color:#e0a53a}
