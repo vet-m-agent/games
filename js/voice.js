@@ -40,9 +40,11 @@ export class Voice {
   async enableMic() {
     if (this.micOn) return true;
     let stream;
+    try { if (window.HengmaNative && window.HengmaNative.voiceOn) window.HengmaNative.voiceOn(); } catch (e) {}
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
     } catch (e) {
+      try { if (window.HengmaNative && window.HengmaNative.voiceOff) window.HengmaNative.voiceOff(); } catch (e2) {}
       this.onState({ error: 'المايك مش متاح. لازم تسمح للموقع يستخدم المايك.' });
       return false;
     }
@@ -61,6 +63,7 @@ export class Voice {
   }
 
   disableMic() {
+    try { if (window.HengmaNative && window.HengmaNative.voiceOff) window.HengmaNative.voiceOff(); } catch (e) {}
     this.micOn = false;
     if (this.local) this.local.getTracks().forEach((t) => t.stop());
     this.local = null;
