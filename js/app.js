@@ -1,4 +1,4 @@
-const V = '20';
+const V = '21';
 const { RoomNet, roomTopic, newRoomId, normalizeCode } = await import('./net.js?v=' + V);
 const { Voice } = await import('./voice.js?v=' + V);
 const { auth } = await import('./auth.js?v=' + V);
@@ -11,7 +11,7 @@ const gameById = (id) => GAMES.find((g) => g.id === id);
 
 const SVG = (body) => '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
 const GICON = {
-  xo: SVG('<path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><path d="M4.3 4.3l3 3M7.3 4.3l-3 3"/><circle cx="17.6" cy="17.6" r="2.2"/>'),
+  xo: SVG('<path d="M4.5 7.5l6 6M10.5 7.5l-6 6"/><circle cx="16.5" cy="12" r="3.6"/>'),
   dominoes: SVG('<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 12h16"/><circle cx="8.6" cy="7.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="7.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="16.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.6" cy="16.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="16.8" r="1.1" fill="currentColor" stroke="none"/>'),
   snakes: SVG('<path d="M7 21V3M17 21V3"/><path d="M7 7h10M7 12h10M7 17h10"/>'),
   ludo: SVG('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M3 12h18"/><circle cx="7.6" cy="7.6" r="1.5"/><circle cx="16.4" cy="16.4" r="1.5"/>'),
