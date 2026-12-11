@@ -24,8 +24,41 @@ import java.io.InputStream;
 public class MainActivity extends Activity {
   static final String REMOTE = "https://vet-m-agent.github.io/games/";
   static final String LOCAL = "https://hngma.local/";
+  static final int REQ_MIC = 1;
   private WebView web;
   private boolean offlineTried = false;
+  private PermissionRequest pending = null;
+
+  // الميكروفون بيتطلب بس لما الصفحة نفسها تطلبه (زرار الصوت في الغرفة)،
+  // وبس لو الصفحة على https://vet-m-agent.github.io/games/
+  private static boolean isOurGamePage(Uri origin) {
+    if (origin == null) return false;
+    if (!"https".equals(origin.getScheme())) return false;
+    if (!"vet-m-agent.github.io".equals(origin.getHost())) return false;
+    String path = origin.getPath();
+    return path != null && path.startsWith("/games/");
+  }
+
+  private static boolean wantsAudioOnly(PermissionRequest r) {
+    String[] res = r.getResources();
+    if (res == null || res.length == 0) return false;
+    for (String one : res) {
+      if (!PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(one)) return false;
+    }
+    return true;
+  }
+
+  @Override
+  public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+    super.onRequestPermissionsResult(code, perms, res);
+    if (code != REQ_MIC || pending == null) return;
+    if (res != null && res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) {
+      pending.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+    } else {
+      pending.deny();
+    }
+    pending = null;
+  }
 
   private static String mime(String path) {
     String p = path.toLowerCase();
@@ -60,20 +93,14 @@ public class MainActivity extends Activity {
       public void onPermissionRequest(final PermissionRequest r) {
         runOnUiThread(new Runnable() {
           public void run() {
-            Uri origin = r.getOrigin();
-            boolean ours = origin != null
-                && "https".equals(origin.getScheme())
-                && "vet-m-agent.github.io".equals(origin.getHost());
-            if (!ours) { r.deny(); return; }
-            boolean wantsAudio = false;
-            for (String res : r.getResources()) {
-              if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) wantsAudio = true;
-            }
-            if (wantsAudio) {
+            if (!isOurGamePage(r.getOrigin()) || !wantsAudioOnly(r)) { r.deny(); return; }
+            if (Build.VERSION.SDK_INT < 23
+                || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
               r.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-            } else {
-              r.deny();
+              return;
             }
+            pending = r;
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
           }
         });
       }
@@ -121,9 +148,6 @@ public class MainActivity extends Activity {
     FrameLayout root = new FrameLayout(this);
     root.addView(web, new FrameLayout.LayoutParams(-1, -1));
     setContentView(root);
-    if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-      requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
-    }
     web.loadUrl(REMOTE);
   }
 
