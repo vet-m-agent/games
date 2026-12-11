@@ -1,4 +1,4 @@
-const V = '19';
+const V = '20';
 const { RoomNet, roomTopic, newRoomId, normalizeCode } = await import('./net.js?v=' + V);
 const { Voice } = await import('./voice.js?v=' + V);
 const { auth } = await import('./auth.js?v=' + V);
@@ -8,6 +8,21 @@ const [xo, dominoes, snakes, ludo, chess] = await Promise.all(
 
 const GAMES = [xo, dominoes, snakes, ludo, chess];
 const gameById = (id) => GAMES.find((g) => g.id === id);
+
+const SVG = (body) => '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+const GICON = {
+  xo: SVG('<path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><path d="M4.3 4.3l3 3M7.3 4.3l-3 3"/><circle cx="17.6" cy="17.6" r="2.2"/>'),
+  dominoes: SVG('<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 12h16"/><circle cx="8.6" cy="7.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="7.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="16.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.6" cy="16.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="16.8" r="1.1" fill="currentColor" stroke="none"/>'),
+  snakes: SVG('<path d="M7 21V3M17 21V3"/><path d="M7 7h10M7 12h10M7 17h10"/>'),
+  ludo: SVG('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M3 12h18"/><circle cx="7.6" cy="7.6" r="1.5"/><circle cx="16.4" cy="16.4" r="1.5"/>'),
+  chess: SVG('<circle cx="12" cy="6.4" r="2.5"/><path d="M9 15.4c0-2.2 1.3-3.6 3-5.2 1.7 1.6 3 3 3 5.2z"/><path d="M8 15.4h8"/><path d="M7.6 19.4h8.8l-1-2.6H8.6z"/>')
+};
+function iconEl(g, cls) {
+  const d = el('div', cls);
+  if (GICON[g.id]) d.innerHTML = GICON[g.id]; else d.textContent = g.icon || '';
+  return d;
+}
+
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
 
@@ -258,7 +273,7 @@ function renderHome() {
   GAMES.forEach((g) => {
     const t = el('button', 'tile' + (g.ready ? '' : ' soon'));
     t.type = 'button';
-    t.appendChild(el('div', 'em', g.icon));
+    t.appendChild(iconEl(g, 'em'));
     t.appendChild(el('div', null, g.title));
     if (!g.ready) t.appendChild(el('div', 'badge', 'قريبًا'));
     t.addEventListener('click', () => {
@@ -302,7 +317,7 @@ function openGameSheet(g) {
   app.appendChild(bar);
 
   const card = el('div', 'card col center');
-  card.appendChild(el('div', 'em', g.icon));
+  card.appendChild(iconEl(g, 'em'));
   card.appendChild(el('p', 'muted small', 'هتفتح غرفة وتشوف كود تبعته لصاحبك، وهو يدخل بيه.'));
   const b = el('button', 'btn wide', 'اعمل غرفة جديدة');
   b.type = 'button';
